@@ -117,28 +117,28 @@ Of note-of note, optimization for debugging will add extra code elements to the 
 
 Other important things to remember is that the build log will run through the terminal giving (sometimes coloured, sometimes blank) indications on where and what failed during a build – if at all. This makes it easier to track a problem with a build. Lastly, in case fatal errors come around even before the Zephyr kernel could fire up, one can set up core dump and inspect the dump files for error messages, albeit I am yet to make use of this.
 
-### Button polling
+### Button polling (blinky_button_custom)
 To start, we will do a simple modified blinky using our custom board. The modification will come from button pushes where, with the button pushed, we will change the blinking speed. Luckily, we don’t need to do much extra work compared to what has been done with the blinky, we merely need to add two more GPIOs in the dts files and then define them as inputs instead of outputs. We will use the “gpio_pin_get_dt()” macro to read out the button values.
 
 Code section: we are changing the blinking speed depending on what the button values are.
 
 Board type: custom board v2
 
-### Timer
+### Timer (blinky_button_timer_custom)
 Timers are defined using the K_TIMER_DEFINE() macro. The macro takes the name of the timer (the handle), the expiry function – the callback of the timer – and the stop function – the function to be executed upon stopping the timer. The functions then need to be defined each. If no function is used, we can just add a NULL pointer. We start the timer using the k_timer_start() macro, which takes the name of the timer, the duration and the period of the timer as parameter. The duration parameter will actually define the delay of the timer to fire the first time. Mind, the timers are ISR based, so the callback function will actually be running a hardware interrupt.
 
 Code section: we replace the sleep and the LED toggle with a timer that will do the toggling for us. The toggling will be done once the timer ticks over once, so we have “K_FOREVER” on the period. The code itself is non-blocking to avoid permanently blocking the execution (see above).
 
 Board type: custom board v2
 
-### Button push using an ISR
+### Button push using an ISR (blinky_button_isr_timer_custom)
 We have already done the button push using polling, now we will do interrupts. We will use the “gpio_pin_interrupt_configure_dt()” macro to activate the interrupt on the buttons. The callback information will be stored in a “gpio_callback” struct, which we will need to define for our specific ISR. This struct is then fed into the “gpio_init_callback()“ with the callback function for the ISR as well a masking removal section for the pin to fill up the struct with relevant information. The struct is then attached to the appropriate port using “gpio_add_callback()” or “gpio_add_callback_dt()”. Calling the dt version on the gpio_dt handle is the same as calling the non dt version on the “port” element – the device - of the gpio_dt handle.
 
 Code section: we have removed the polling of the button states and use ISRs and callback to indicate a button push. We change the timer period depending on which button was pushed.
 
 Board type: custom board v2
 
-### Console interaction and logging
+### Console interaction and logging (blinky_button_isr_timer_log_custom)
 Printk: this is the basic print function for Zephyr. It must be included as a header file in main.c plus must be allowed CONFIG_CONSOLE and CONFIG_UART_CONSOLE to uart to console driving. Defconfig file carried over enables them already, though if forgotten there/if removed by mistake, must add them to the proj.conf.
 
 uart0 must be enabled and configured in the board dts file or within an overlay (within my original one board from the first repo, it was already configured, just disabled) to make console writing work. We are not going to configure uart0 though, just carry over what was left of it when we defined the first original custom dts file (remember, we didn’t erase that from the original DK dts file). To give an explanation on why this is to be done (i.e. to run uart0), it is actually pretty simple: even though we are programming through SWDIO and SWCLK lines, the actual programming interface optionally also includes a serial uart line that will carry the console communication. If we don’t need to use it, we still will be able to program up our custom board but we won’t have console feedback through the Segger probe (see previous repo on what Segger does). On the DK board, the programming uart is hard-wired to be on pins P0.06 and P0.08, thus we need to use those.
