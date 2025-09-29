@@ -1,6 +1,8 @@
 # NRF52_Zephyr_Base_Drivers
 Here, we will be taking a closer look of how Zephyr is using its own macros to run some of the most basic peripherals (gpios, timers, console readout) on the nrf52.
 
+We will be using a custom board definitions, albeit they will all be directly compatible with the nrf52840DK devboard, thus no need for any other hardware but the DK board.
+
 ## General description
 ### On macros
 Macros are the bread and butter of Zephyr to the point that handling them is called “macro magic” within Zephyr circles. Using them well is a make or break of any Zephyr project.
@@ -118,7 +120,7 @@ Of note-of note, optimization for debugging will add extra code elements to the 
 Other important things to remember is that the build log will run through the terminal giving (sometimes coloured, sometimes blank) indications on where and what failed during a build – if at all. This makes it easier to track a problem with a build. Lastly, in case fatal errors come around even before the Zephyr kernel could fire up, one can set up core dump and inspect the dump files for error messages, albeit I am yet to make use of this.
 
 ### Button polling (blinky_button_custom)
-To start, we will do a simple modified blinky using our custom board. The modification will come from button pushes where, with the button pushed, we will change the blinking speed. Luckily, we don’t need to do much extra work compared to what has been done with the blinky, we merely need to add two more GPIOs in the dts files and then define them as inputs instead of outputs. We will use the “gpio_pin_get_dt()” macro to read out the button values.
+To start, we will do a simple modified blinky using our custom board definition. The modification will come from button pushes where, with the button pushed, we will change the blinking speed. Luckily, we don’t need to do much extra work compared to what has been done with the blinky, we merely need to add two more GPIOs in the dts files and then define them as inputs instead of outputs. We will use the “gpio_pin_get_dt()” macro to read out the button values.
 
 Code section: we are changing the blinking speed depending on what the button values are.
 
